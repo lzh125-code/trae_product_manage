@@ -1,0 +1,10 @@
+{
+  "confluence": {
+    "host": "files.wdcmall.com",
+    "username": "your_username",
+    "password": "your_password"
+  },
+  "figma": {
+    "accessToken": "your_figma_personal_access_token"
+  }
+}

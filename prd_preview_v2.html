@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>1401交易-图表 PRD</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6;color:#333;max-width:1200px;margin:0 auto;padding:20px}
+h1{color:#2c3e50;border-bottom:2px solid #3498db;padding-bottom:10px}
+h2{color:#34495e;border-bottom:1px solid #bdc3c7;padding-bottom:8px;margin-top:30px}
+h3{color:#7f8c8d;margin-top:25px}
+h4{color:#95a5a6;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:15px 0}
+th,td{border:1px solid #ddd;padding:10px;text-align:left}
+th{background-color:#f8f9fa;font-weight:600}
+tr:nth-child(even){background-color:#f8f9fa}
+code{background-color:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:"Courier New",Courier,monospace}
+pre{background-color:#f4f4f4;padding:15px;border-radius:5px;overflow-x:auto}
+pre code{background-color:transparent;padding:0}
+blockquote{border-left:4px solid #3498db;margin:15px 0;padding:10px 20px;background-color:#f8f9fa}
+ul,ol{margin:10px 0;padding-left:30px}
+li{margin:5px 0}
+a{color:#3498db;text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e0e0e0;margin:30px 0}
+img{max-width:85%;height:auto}
+</style></head><body><h1>客户GA认证（Google Authenticator 绑定）需求规格说明书 (PRD)</h1>
+<blockquote>
+<p><strong>文档状态</strong>：草稿<br><strong>负责人</strong>：@产品经理<br><strong>相关人员</strong>：前端：@开发者 | 后端：@开发者 | 测试：@测试员 | UI/UX：@设计师<br><strong>数据来源</strong>：原型截图 — 客户GA认证.png（红框标注裁切边界 + 绿框标注业务逻辑区域 + OCR 识别）</p>
+</blockquote>
+<hr>
+<h2>1. 文档变更历史 (Revision History)</h2>
+<table>
+<thead>
+<tr>
+<th align="left">版本号</th>
+<th align="left">修订日期</th>
+<th align="left">修订人</th>
+<th align="left">主要变更内容 / 变动原因</th>
+<th align="left">状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">V1.0</td>
+<td align="left">2026-08-20</td>
+<td align="left">@产品经理</td>
+<td align="left">初稿完成，覆盖首次 GA 认证绑定 Google Authenticator 全流程（4 个界面）</td>
+<td align="left">待评审</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. 业务背景与目标 (Background &amp; Goals)</h2>
+<h3>2.1 业务背景</h3>
+<ul>
+<li><strong>痛点问题</strong>：账户仅依赖密码登录，安全性不足，存在被盗用风险。当前缺少客户端自助绑定谷歌验证器（Google Authenticator / TOTP）的完整引导流程，绑定入口不明确、操作步骤分散。</li>
+<li><strong>业务价值</strong>：为用户提供「安全中心 → 谷歌GA认证」自助绑定能力，引入基于时间的一次性口令（TOTP）作为二次验证因子，提升账户安全等级，降低盗号与资产风险。</li>
+</ul>
+<h3>2.2 目标与指标 (Metrics)</h3>
+<ul>
+<li><strong>核心目标</strong>：首次使用 GA 认证的用户可自助完成 Google Authenticator 绑定。</li>
+<li><strong>衡量指标 (KPI/OKRs)</strong>：<ul>
+<li>绑定流程整体完成率 ≥ 80%。</li>
+<li>绑定成功后的账户被盗/异常登录率下降 50% 以上。</li>
+<li>单次绑定全流程（3 步）操作时长 ≤ 2 分钟。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>3. 用户角色与应用场景 (User Personas &amp; Scenarios)</h2>
+<table>
+<thead>
+<tr>
+<th align="left">角色/用户群</th>
+<th align="left">使用场景</th>
+<th align="left">核心诉求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>普通用户</strong></td>
+<td align="left">首次在客户端完成 GA 认证绑定，保障账户安全</td>
+<td align="left">引导清晰、步骤简单、密钥可保存</td>
+</tr>
+<tr>
+<td align="left"><strong>风控/安全管理员</strong></td>
+<td align="left">后台开启 Google GA 认证能力，处理绑定异常</td>
+<td align="left">能力可灰度开启、绑定状态可查询</td>
+</tr>
+<tr>
+<td align="left"><strong>客服/运维</strong></td>
+<td align="left">处理用户丢失手机后的解绑、重置诉求</td>
+<td align="left">密钥可辅助重置、操作可追溯</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>4. 整体流程概览 (Overall Flow)</h2>
+<p>首次使用 GA 认证绑定 Google Authenticator 共包含 <strong>4 个界面</strong>，顺序如下：</p>
+<table>
+<thead>
+<tr>
+<th align="left">序号</th>
+<th align="left">界面</th>
+<th align="left">关键动作</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">界面①</td>
+<td align="left">绑定选项入口</td>
+<td align="left">点击「去绑定」</td>
+<td align="left">后台开启 Google GA 后，APP 安全中心出现绑定选项</td>
+</tr>
+<tr>
+<td align="left">界面②</td>
+<td align="left">步骤 1/3 安全验证</td>
+<td align="left">邮箱验证 + 发送验证码</td>
+<td align="left">完成身份安全验证，同时引导下载 Google Authenticator</td>
+</tr>
+<tr>
+<td align="left">界面③</td>
+<td align="left">步骤 2/3 绑定谷歌验证</td>
+<td align="left">扫码 / 输入密钥 + 输入验证码</td>
+<td align="left">绑定密钥并完成验证码校验</td>
+</tr>
+<tr>
+<td align="left">界面④</td>
+<td align="left">步骤 3/3 绑定成功</td>
+<td align="left">查看结果，返回</td>
+<td align="left">绑定完成，提示密钥用于重置</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>完整链路：后台开启 GA → 界面① 入口出现 → 点击「去绑定」→ 界面② 安全验证 → 界面③ 绑定密钥 → 界面④ 绑定成功。</p>
+</blockquote>
+<h3>4.1 业务流程图 (Flowchart)</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/flowchart_%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81.png" alt="业务流程图"></p>
+<hr>
+<h2>5. 详细功能需求 (Detailed Requirements)</h2>
+<h3>5.1 页面整体概览</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81.png" alt="客户GA认证完整页面"></p>
+<ul>
+<li>完整截图包含 4 个界面：界面① 绑定选项入口 + 界面②③④ 绑定流程 3 个步骤。</li>
+<li>下方各小节分别按红框/绿框标注区域进行描述。</li>
+</ul>
+<h3>5.2 界面①：绑定选项入口（红框区域）</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_region_5.png" alt="绑定选项入口"></p>
+<h4>功能描述</h4>
+<p>后台开启 Google GA 认证后，APP「安全中心 → 认证方式绑定」下新增「谷歌GA认证」绑定选项，状态展示为「去绑定」。</p>
+<h4>展示规则</h4>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">展示逻辑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>选项名称</strong></td>
+<td align="left">谷歌GA认证</td>
+<td align="left">固定在「认证方式绑定」分组下展示</td>
+</tr>
+<tr>
+<td align="left"><strong>状态/操作</strong></td>
+<td align="left">去绑定</td>
+<td align="left">未绑定时展示「去绑定」；已绑定后切换为已绑定状态（本次截图仅覆盖未绑定态）</td>
+</tr>
+</tbody></table>
+<h4>交互逻辑 (Interaction Rules)</h4>
+<ol>
+<li><strong>出现条件</strong>：仅当后台开启「Google GA 认证」能力后，该绑定选项才在安全中心展示；未开启则不展示。</li>
+<li><strong>点击「去绑定」</strong>：进入 GA 绑定流程，跳转至「步骤 1/3 安全验证」。</li>
+<li><strong>状态回显</strong>：绑定完成后，该入口状态由「去绑定」变更为已绑定，用户可再次进入查看/管理。</li>
+</ol>
+<hr>
+<h3>5.3 界面②：步骤 1/3 安全验证</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_region_1.png" alt="步骤1安全验证"></p>
+<h4>功能描述</h4>
+<p>用户点击「去绑定」后进入绑定流程第一步「安全验证」，用于确认用户身份，并引导用户下载安装 Google Authenticator 应用。本界面业务逻辑集中在两处绿框区域。</p>
+<h4>绿框业务逻辑 1：安全验证与下载引导</h4>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_green_2.png" alt="安全验证与下载引导区域"></p>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>标题</strong></td>
+<td align="left">① 安全验证</td>
+<td align="left">流程步骤标识（步骤 1/3，进度 33%）</td>
+</tr>
+<tr>
+<td align="left"><strong>副标题</strong></td>
+<td align="left">为保障账户安全，请完成以下安全验证</td>
+<td align="left">安全验证引导文案</td>
+</tr>
+<tr>
+<td align="left"><strong>验证方式</strong></td>
+<td align="left">邮箱验证</td>
+<td align="left">展示用户绑定邮箱</td>
+</tr>
+<tr>
+<td align="left"><strong>操作</strong></td>
+<td align="left">发送验证码</td>
+<td align="left">点击后向绑定邮箱发送验证码</td>
+</tr>
+<tr>
+<td align="left"><strong>下载引导</strong></td>
+<td align="left">请在手机上下载并安装 Google Authenticator 应用</td>
+<td align="left">引导用户安装验证器</td>
+</tr>
+<tr>
+<td align="left"><strong>下载渠道</strong></td>
+<td align="left">Google Play / App Store</td>
+<td align="left">按设备平台展示：Android 仅展示 Google Play，iOS 仅展示 App Store</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>交互逻辑</strong>：点击「发送验证码」向用户绑定邮箱发送验证码，用户输入验证码后完成身份校验；校验通过方可进入下一步。下载引导区域根据设备平台展示对应应用商店入口：Android 设备仅展示 Google Play，iOS 设备仅展示 App Store。</li>
+</ul>
+<h4>绿框业务逻辑 2：底部操作</h4>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_green_4.png" alt="底部操作区域"></p>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>底部操作</strong></td>
+<td align="left">取消 / 下一步</td>
+<td align="left">取消退出绑定；下一步进入步骤 2/3</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>交互逻辑</strong>：点击「取消」退出绑定流程，返回安全中心；点击「下一步」进入「步骤 2/3 绑定谷歌验证」。</li>
+</ul>
+<hr>
+<h3>5.4 界面③：步骤 2/3 绑定谷歌验证</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_region_2.png" alt="步骤2绑定谷歌验证"></p>
+<h4>功能描述</h4>
+<p>绑定流程第二步「绑定谷歌验证」，用户通过扫码或手动输入密钥的方式，将账户与 Google Authenticator 关联，并输入谷歌验证码完成校验。本界面业务逻辑集中在两处绿框区域。</p>
+<h4>绿框业务逻辑 1：二维码 / 密钥 / 验证码</h4>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_green_3.png" alt="绑定内容区域"></p>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>标题</strong></td>
+<td align="left">② 绑定谷歌验证</td>
+<td align="left">流程步骤标识（步骤 2/3，进度 66%）</td>
+</tr>
+<tr>
+<td align="left"><strong>引导文案</strong></td>
+<td align="left">打开谷歌验证器，扫描下方二维码或手动输入以下密钥添加验证令牌</td>
+<td align="left">提供两种绑定方式</td>
+</tr>
+<tr>
+<td align="left"><strong>二维码</strong></td>
+<td align="left">展示绑定二维码</td>
+<td align="left">用户用 Google Authenticator 扫码添加</td>
+</tr>
+<tr>
+<td align="left"><strong>密钥</strong></td>
+<td align="left"><code>UFDJJ9UI5HJWIOWM</code> + 复制</td>
+<td align="left">支持一键复制，方便客户保存密钥；同时可用于手动输入方式添加</td>
+</tr>
+<tr>
+<td align="left"><strong>谷歌验证码</strong></td>
+<td align="left">输入框 + 粘贴</td>
+<td align="left">输入验证器中动态生成的一次性验证码</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>交互逻辑</strong>：<ol>
+<li>用户可任选「扫码」或「手动输入密钥」两种方式之一在 Google Authenticator 中添加账户。</li>
+<li>密钥支持「复制」一键复制；验证码输入框支持「粘贴」。</li>
+<li>输入谷歌验证码后，点击「下一步」完成绑定校验。</li>
+</ol>
+</li>
+</ul>
+<h4>重要安全提示（界面内提示区域）</h4>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>安全提示</strong></td>
+<td align="left">请妥善保存密钥，密钥可以在您丢失手机时，帮助您重置谷歌验证</td>
+<td align="left">提醒用户保存密钥，便于丢失手机时重置</td>
+</tr>
+</tbody></table>
+<h4>绿框业务逻辑 2：底部操作</h4>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_green_5.png" alt="底部操作区域"></p>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>底部操作</strong></td>
+<td align="left">取消 / 下一步</td>
+<td align="left">取消退出绑定；下一步完成绑定</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>交互逻辑</strong>：点击「取消」退出绑定流程；点击「下一步」校验谷歌验证码，校验通过进入「步骤 3/3 绑定成功」。</li>
+</ul>
+<hr>
+<h3>5.5 界面④：步骤 3/3 绑定成功</h3>
+<p><img style="max-width:85%;height:auto" src="http://files.wdcmall.com/download/attachments/106005198/%E5%AE%A2%E6%88%B7GA%E8%AE%A4%E8%AF%81_green_1.png" alt="步骤3绑定成功"></p>
+<h4>功能描述</h4>
+<p>绑定流程最后一步「绑定成功」，展示绑定结果并再次提示密钥用途。</p>
+<table>
+<thead>
+<tr>
+<th align="left">元素</th>
+<th align="left">内容</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>标题</strong></td>
+<td align="left">③ 绑定成功</td>
+<td align="left">流程步骤标识（步骤 3/3，进度 100%）</td>
+</tr>
+<tr>
+<td align="left"><strong>成功提示</strong></td>
+<td align="left">绑定成功。如果您的手机丢失，请使用密钥帮助您重置谷歌验证令牌</td>
+<td align="left">绑定结果 + 密钥用途提示</td>
+</tr>
+<tr>
+<td align="left"><strong>操作</strong></td>
+<td align="left">返回</td>
+<td align="left">返回安全中心</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>交互逻辑</strong>：<ol>
+<li>绑定成功后，界面① 的「去绑定」状态变更为已绑定。</li>
+<li>点击「返回」回到安全中心。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2>6. 非功能性需求 (Non-Functional Requirements)</h2>
+<h3>6.1 性能与响应 (Performance)</h3>
+<ul>
+<li><strong>加载速度</strong>：绑定流程各步骤页面渲染 ≤ 1.5 秒。</li>
+<li><strong>验证码发送</strong>：邮箱验证码 / 谷歌验证码校验响应 ≤ 3 秒。</li>
+</ul>
+<h3>6.2 异常处理与边界条件 (Edge Cases)</h3>
+<ul>
+<li><strong>验证码错误</strong>：输入的谷歌验证码 / 邮箱验证码错误时，提示「验证码错误，请重新输入」，允许重试，连续错误达到上限后锁定一段时间。</li>
+<li><strong>验证码过期</strong>：验证码超时后提示「验证码已过期，请重新获取」。</li>
+<li><strong>密钥复制失败</strong>：复制失败时提示用户手动长按复制密钥。</li>
+<li><strong>网络异常</strong>：绑定过程中网络中断，提示「网络连接失败，请重试」，保留已填写内容。</li>
+<li><strong>重复绑定</strong>：账户已绑定 GA 时，入口不再展示「去绑定」，防止重复绑定。</li>
+</ul>
+<h3>6.3 兼容性 (Compatibility)</h3>
+<ul>
+<li><strong>分辨率</strong>：最低适配 $1366 \times 768$ 分辨率。</li>
+<li><strong>移动端</strong>：Google Authenticator 应用支持 iOS（App Store）与 Android（Google Play）。</li>
+</ul>
+<hr>
+<h2>7. 权限与安全控制 (Permissions &amp; Security)</h2>
+<h3>7.1 页面/菜单访问权限 (RBAC 角色权限)</h3>
+<table>
+<thead>
+<tr>
+<th align="left">角色名称</th>
+<th align="left">访问权限</th>
+<th align="left">备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>普通用户</strong></td>
+<td align="left">允许访问</td>
+<td align="left">仅可绑定/管理自己的 GA 认证</td>
+</tr>
+<tr>
+<td align="left"><strong>风控/安全管理员</strong></td>
+<td align="left">允许访问</td>
+<td align="left">可查看用户绑定状态，处理解绑/重置</td>
+</tr>
+<tr>
+<td align="left"><strong>客服/运维</strong></td>
+<td align="left">允许访问</td>
+<td align="left">可在用户授权下协助重置（密钥验证）</td>
+</tr>
+</tbody></table>
+<h3>7.2 数据安全</h3>
+<ul>
+<li><strong>密钥脱敏</strong>：密钥 <code>UFDJJ9UI5HJWIOWM</code> 属于敏感信息，展示时默认部分可见，支持「复制」后完整使用；日志中脱敏存储。</li>
+<li><strong>传输加密</strong>：密钥、验证码等敏感信息全程 HTTPS 加密传输，禁止明文落库。</li>
+<li><strong>操作审计</strong>：绑定、解绑、重置操作记录审计日志（操作人、时间、结果）。</li>
+</ul>
+<hr>
+<h2>8. 开放问题与风险 (Open Questions &amp; Risks)</h2>
+<table>
+<thead>
+<tr>
+<th align="left">序号</th>
+<th align="left">待确定的问题 / 风险点</th>
+<th align="left">责任人</th>
+<th align="left">解决期限</th>
+<th align="left">当前进展</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">1</td>
+<td align="left">二维码 / 密钥是否有有效期？过期后如何重新生成？</td>
+<td align="left">后端</td>
+<td align="left">待定</td>
+<td align="left">待确认</td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left">邮箱验证码的发送频率限制与有效期未在截图中体现</td>
+<td align="left">产品经理</td>
+<td align="left">待定</td>
+<td align="left">待补充</td>
+</tr>
+<tr>
+<td align="left">3</td>
+<td align="left">绑定成功后如何解绑 / 重置（丢失手机场景的完整流程）？</td>
+<td align="left">产品经理 + 后端</td>
+<td align="left">待定</td>
+<td align="left">待讨论</td>
+</tr>
+<tr>
+<td align="left">4</td>
+<td align="left">后台「开启 Google GA 认证」的灰度策略与配置项未定义</td>
+<td align="left">产品经理</td>
+<td align="left">待定</td>
+<td align="left">待讨论</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. BDD 拆解与 Feature 描述 (BDD &amp; Feature Specification)</h2>
+<p>将 GA 认证绑定流程拆解为可执行的 BDD 场景（Gherkin 语法），覆盖 4 个界面的核心业务逻辑，作为开发与验收依据。</p>
+<h3>9.1 Feature 与界面映射</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Feature</th>
+<th align="left">对应界面</th>
+<th align="left">覆盖范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">谷歌GA认证绑定入口</td>
+<td align="left">界面①</td>
+<td align="left">入口展示条件、状态回显</td>
+</tr>
+<tr>
+<td align="left">安全验证</td>
+<td align="left">界面②（步骤 1/3）</td>
+<td align="left">邮箱验证、下载引导、取消</td>
+</tr>
+<tr>
+<td align="left">绑定谷歌验证</td>
+<td align="left">界面③（步骤 2/3）</td>
+<td align="left">扫码/密钥、验证码、取消</td>
+</tr>
+<tr>
+<td align="left">绑定成功</td>
+<td align="left">界面④（步骤 3/3）</td>
+<td align="left">结果展示、返回</td>
+</tr>
+</tbody></table>
+<h3>9.2 Feature: 谷歌GA认证绑定入口</h3>
+<pre><code class="language-gherkin">Feature: 谷歌GA认证绑定入口
+
+  Scenario: 后台开启 GA 后展示绑定入口
+    Given 后台已开启 Google GA 认证能力
+    And   用户已登录 APP
+    When  用户进入安全中心
+    Then  认证方式绑定下展示「谷歌GA认证」选项
+    And   状态展示为「去绑定」
+
+  Scenario: 后台未开启 GA 时不展示绑定入口
+    Given 后台未开启 Google GA 认证能力
+    When  用户进入安全中心
+    Then  认证方式绑定下不展示「谷歌GA认证」选项
+
+  Scenario: 已绑定后入口状态变更
+    Given 用户已完成 GA 认证绑定
+    When  用户进入安全中心
+    Then  「谷歌GA认证」选项状态由「去绑定」变更为「已绑定」
+</code></pre>
+<h3>9.3 Feature: 安全验证（步骤 1/3）</h3>
+<pre><code class="language-gherkin">Feature: 安全验证
+
+  Scenario: 邮箱验证码校验通过进入下一步
+    Given 用户已在界面①点击「去绑定」，进入步骤 1/3
+    And   用户已绑定邮箱
+    When  用户点击「发送验证码」
+    Then  系统向绑定邮箱发送验证码
+    When  用户输入正确的邮箱验证码并点击「下一步」
+    Then  进入「步骤 2/3 绑定谷歌验证」
+
+  Scenario: 邮箱验证码错误
+    Given 用户已进入步骤 1/3
+    When  用户输入错误的邮箱验证码并点击「下一步」
+    Then  提示&quot;验证码错误，请重新输入&quot;
+    And   停留在步骤 1/3
+
+  Scenario: Android 设备仅展示 Google Play
+    Given 用户已进入步骤 1/3
+    And   用户设备为 Android
+    When  查看下载引导区域
+    Then  仅展示 Google Play 下载入口
+
+  Scenario: iOS 设备仅展示 App Store
+    Given 用户已进入步骤 1/3
+    And   用户设备为 iOS
+    When  查看下载引导区域
+    Then  仅展示 App Store 下载入口
+
+  Scenario: 取消退出绑定
+    Given 用户已进入步骤 1/3
+    When  用户点击「取消」
+    Then  退出绑定流程，返回安全中心
+</code></pre>
+<h3>9.4 Feature: 绑定谷歌验证（步骤 2/3）</h3>
+<pre><code class="language-gherkin">Feature: 绑定谷歌验证
+
+  Scenario: 扫码绑定成功
+    Given 用户已完成安全验证，进入步骤 2/3
+    When  用户用 Google Authenticator 扫描二维码添加账户
+    And   输入正确的谷歌验证码
+    And   点击「下一步」
+    Then  校验通过，进入「步骤 3/3 绑定成功」
+
+  Scenario: 手动输入密钥绑定成功
+    Given 用户已进入步骤 2/3
+    When  用户复制密钥并手动添加到 Google Authenticator
+    And   输入正确的谷歌验证码
+    And   点击「下一步」
+    Then  校验通过，进入「步骤 3/3 绑定成功」
+
+  Scenario: 复制密钥便于保存
+    Given 用户已进入步骤 2/3
+    When  用户点击「复制」密钥
+    Then  密钥被复制到剪贴板
+    And   方便客户保存密钥，丢失手机时可用于重置
+
+  Scenario: 谷歌验证码错误
+    Given 用户已进入步骤 2/3
+    When  用户输入错误的谷歌验证码并点击「下一步」
+    Then  提示&quot;验证码错误，请重新输入&quot;
+    And   停留在步骤 2/3
+
+  Scenario: 取消退出绑定
+    Given 用户已进入步骤 2/3
+    When  用户点击「取消」
+    Then  退出绑定流程，返回安全中心
+</code></pre>
+<h3>9.5 Feature: 绑定成功（步骤 3/3）</h3>
+<pre><code class="language-gherkin">Feature: 绑定成功
+
+  Scenario: 展示绑定成功
+    Given 谷歌验证码校验已通过
+    When  用户进入步骤 3/3
+    Then  展示「绑定成功」提示
+    And   提示&quot;如果您的手机丢失，请使用密钥帮助您重置谷歌验证令牌&quot;
+
+  Scenario: 返回安全中心
+    Given 用户已进入步骤 3/3
+    When  用户点击「返回」
+    Then  返回安全中心
+    And  界面①「谷歌GA认证」状态变更为「已绑定」
+</code></pre>
+</body></html>

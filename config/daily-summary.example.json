@@ -1,0 +1,17 @@
+{
+  "timezone": "Asia/Shanghai",
+  "teams": {
+    "port": 9222,
+    "groupMode": "all-visible",
+    "myDisplayName": "",
+    "groups": [],
+    "scrollRounds": 3,
+    "scrollDelayMs": 1200,
+    "copyDelayMs": 500
+  },
+  "jira": {
+    "baseUrl": "http://jira.wdcmall.com"
+  },
+  "outputDir": "daily_reports",
+  "evidenceDir": "_pack_temp/daily_summary"
+}

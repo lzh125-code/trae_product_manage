@@ -1,0 +1,1 @@
+var e=tinymce.get('wysiwygTextarea');var c=e.getContent();var r=c.replace(/ri:url/g,'ri:attachment').replace(/ri:value="[^"]+"/g,function(m){var u=m.match(/"([^"]+)"/)[1];var f=u.split('/').pop();return 'ri:filename="'+f+'"'});e.setContent(r);document.getElementById('rte-button-publish').click();'DONE:'+r.length
